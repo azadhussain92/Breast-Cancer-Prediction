@@ -1,184 +1,1026 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Breast Cancer Prediction</title>
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" />
-    <style>
-    *, *::before, *::after {
-        box-sizing: border-box;
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>OncoLab · Breast cancer prediction</title>
+  <style>
+    * {
+      box-sizing: border-box
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 90px
     }
 
     body {
-        margin: 0;
-        padding: 40px 15px;
-        background-color: rgb(31, 31, 31);
-        min-height: 100vh;
+      --bg: #f3f6fa;
+      --paper: white;
+      --ink: #102741;
+      --sub: #495f79;
+      --line: #d6e1ec;
+      --accent: #00796e;
+      --mint: #dff7f2;
+      --rose: #b33158;
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.5 Inter, "Segoe UI", Arial, sans-serif
+    }
+
+    body.dark {
+      --bg: #0a192a;
+      --paper: #152c43;
+      --ink: #f4f8ff;
+      --sub: #c0d2e3;
+      --line: #38526a;
+      --accent: #77e8d3;
+      --mint: #13433f;
+      --rose: #ff99b7;
+      color-scheme: dark
+    }
+
+    main,
+    nav {
+      max-width: 1090px;
+      margin: auto;
+      padding: 0 24px
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      background: #102941;
+      color: white;
+      z-index: 3
+    }
+
+    .row,
+    nav,
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap
+    }
+
+    .row,
+    nav {
+      justify-content: space-between
+    }
+
+    nav {
+      min-height: 72px
+    }
+
+    nav a,
+    nav button {
+      color: white;
+      background: none;
+      border: none;
+      padding: 8px 0;
+      font-weight: 500;
+      font-size: 15px
+    }
+
+    nav .logo {
+      font-size: 23px;
+      font-weight: 750;
+      letter-spacing: -1px;
+      display: flex;
+      align-items: center;
+      gap: 9px
+    }
+
+    nav .actions {
+      gap: 26px
+    }
+
+    nav a.active {
+      border-bottom: 3px solid #53dbc6
+    }
+
+    nav .demo {
+      color: #84e7d6;
+      font-size: 14px
+    }
+
+    a,
+    button,
+    select,
+    input,
+    textarea {
+      font: inherit;
+      color: inherit
+    }
+
+    a,
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      text-decoration: none;
+      color: var(--accent)
+    }
+
+    a:hover {
+      text-decoration: underline
+    }
+
+    button,
+    select,
+    input:not([type=checkbox]),
+    textarea,
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--paper);
+      padding: 11px 16px;
+      border-radius: 9px
+    }
+
+    button,
+    .btn {
+      font-weight: 650;
+      font-size: 15px
+    }
+
+    button:hover,
+    .btn:hover {
+      filter: brightness(.94);
+      box-shadow: 0 0 0 2px #36b6a950
+    }
+
+    .primary {
+      background: #007d72;
+      color: white;
+      border-color: #007d72;
+      padding: 13px 26px
+    }
+
+    button:disabled {
+      opacity: .65
+    }
+
+    section {
+      padding: 36px 0 12px
+    }
+
+    .kicker,
+    small {
+      font-size: 14px;
+      color: var(--sub)
+    }
+
+    .kicker {
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      color: var(--accent);
+      margin-bottom: 10px
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0
+    }
+
+    h1,
+    h2 {
+      font-size: clamp(28px, 4vw, 39px);
+      line-height: 1.14;
+      letter-spacing: -1.4px
+    }
+
+    h3 {
+      font-size: 23px;
+      letter-spacing: -.65px;
+      line-height: 1.25
+    }
+
+    p {
+      color: var(--sub);
+      margin-top: 7px
+    }
+
+    .card,
+    dialog {
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background: var(--paper);
+      padding: 26px;
+      color: var(--ink);
+      box-shadow: 0 3px 10px #12264104
+    }
+
+    .card,
+    .grid,
+    .notice,
+    .gap {
+      margin-top: 20px
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px
+    }
+
+    .three {
+      grid-template-columns: repeat(3, minmax(0, 1fr))
+    }
+
+    .grid>.card {
+      margin: 0
+    }
+
+    .notice {
+      background: var(--mint);
+      color: var(--accent);
+      padding: 14px 20px;
+      border-radius: 11px
+    }
+
+    input:not([type=checkbox]),
+    textarea,
+    #model {
+      display: block;
+      width: 100%;
+      margin-top: 6px;
+      color: var(--ink);
+      font-size: 17px
+    }
+
+    label {
+      color: var(--sub);
+      font-size: 15px
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: 2px solid var(--accent)
+    }
+
+    .line,
+    details+details,
+    .q {
+      border-top: 1px solid var(--line);
+      margin-top: 16px;
+      padding-top: 16px
+    }
+
+    #run {
+      min-width: 34%
+    }
+
+    .accent {
+      color: var(--accent)
+    }
+
+    .rose,
+    #error {
+      color: var(--rose)
+    }
+
+    .big {
+      font-size: clamp(32px, 5vw, 45px);
+      line-height: 1.2;
+      font-weight: 750;
+      letter-spacing: -1px
+    }
+
+    .track {
+      background: var(--bg);
+      border-radius: 8px;
+      height: 8px;
+      margin-top: 7px
+    }
+
+    .track i {
+      display: block;
+      height: 100%;
+      background: #139d8d;
+      border-radius: 8px;
+      animation: grow .6s ease;
+      transform-origin: left
+    }
+
+    @keyframes grow {
+      from {
+        transform: scaleX(0)
+      }
+    }
+
+    .ring {
+      display: grid;
+      place-items: center;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%
+    }
+
+    .ring b {
+      display: grid;
+      place-content: center;
+      text-align: center;
+      background: var(--paper);
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      font-size: 23px
+    }
+
+    summary {
+      cursor: pointer;
+      list-style: none;
+      font-weight: 650
+    }
+
+    summary:after {
+      content: '+';
+      float: right;
+      color: var(--accent)
+    }
+
+    details[open]>summary:after {
+      content: '−'
+    }
+
+    .banner {
+      position: relative;
+      overflow: hidden;
+      min-height: 244px;
+      display: flex;
+      align-items: center
+    }
+
+    .banner>div {
+      width: 55%;
+      z-index: 1
+    }
+
+    .banner img {
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: 46%;
+      height: 100%;
+      object-fit: cover;
+      mask-image: linear-gradient(90deg, transparent, black 24%)
+    }
+
+    #visit {
+      background: linear-gradient(90deg, var(--mint), var(--paper))
+    }
+
+    .banner h3 {
+      font-size: 26px
+    }
+
+    .banner p {
+      font-size: 18px
+    }
+
+    #tiles h3 {
+      font-size: 28px
+    }
+
+    .cell {
+      height: 82px;
+      width: 100%;
+      display: block;
+      margin: 0 auto 14px
+    }
+
+    #tabs button {
+      flex: 1
+    }
+
+    .q {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow-wrap: anywhere
+    }
+
+    input[type=checkbox] {
+      accent-color: #008175;
+      width: 19px;
+      height: 19px;
+      flex-shrink: 0
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 150px
+    }
+
+    .step b {
+      color: var(--accent);
+      font-size: 19px
+    }
+
+    .step {
+      padding: 8px 12px
+    }
+
+    footer {
+      padding: 28px 0 50px;
+      font-size: 14px
+    }
+
+    dialog {
+      width: min(92%, 700px);
+      max-height: 85vh;
+      overflow: auto
+    }
+
+    dialog::backdrop {
+      background: #091d36aa
+    }
+
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font: inherit;
+      line-height: 1.7
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 14px
+    }
+
+    td,
+    th {
+      text-align: left;
+      padding: 10px;
+      border-bottom: 1px solid var(--line)
+    }
+
+    .scroll {
+      overflow: auto
+    }
+
+    svg {
+      max-width: 100%
+    }
+
+    [hidden],
+    #printout {
+      display: none !important
+    }
+
+    @media(max-width:800px) {
+      nav .demo {
+        display: none
+      }
+
+      nav .actions {
+        order: 3;
         width: 100%;
+        gap: 16px;
+        justify-content: space-between
+      }
+
+      nav {
+        gap: 0;
+        padding-block: 6px
+      }
+
+      nav button,
+      nav a {
+        font-size: 13px
+      }
+
+      .three {
+        grid-template-columns: 1fr 1fr
+      }
+
+      html {
+        scroll-padding-top: 115px
+      }
     }
 
-    .container {
-        background-color: rgb(31, 31, 31);
-        color: white;
-        width: 100%;
-        max-width: 60%;
-        margin: 0 auto;
-        padding: 40px;
-        text-align: center;
-        border: 1px solid #ddd;
-        border-radius: 8px;
-        box-shadow: 8px 8px 8px rgba(255, 255, 255, 0.234);
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
+    @media(max-width:620px) {
+
+      main,
+      nav {
+        padding-inline: 14px
+      }
+
+      .grid {
+        grid-template-columns: 1fr
+      }
+
+      .card,
+      dialog {
+        padding: 17px
+      }
+
+      .banner {
+        display: block
+      }
+
+      .banner>div {
+        width: auto
+      }
+
+      .banner img {
+        position: static;
+        width: calc(100% + 34px);
+        height: 175px;
+        margin: 14px -17px -24px;
+        mask-image: none
+      }
+
+      .actions {
+        gap: 8px
+      }
+
+      nav .actions {
+        gap: 6px
+      }
+
+      nav button,
+      nav a {
+        font-size: 12px
+      }
+
+      #run {
+        width: 100%
+      }
+
+      .ring {
+        width: 98px;
+        height: 98px
+      }
+
+      .ring b {
+        width: 82px;
+        height: 82px;
+        font-size: 19px
+      }
+
+      .big {
+        font-size: 29px
+      }
+
+      section {
+        padding-top: 25px
+      }
+
+      .step {
+        padding: 0
+      }
+
+      h3 {
+        font-size: 21px
+      }
     }
 
-    h1 {
-        margin-bottom: 40px;
+    @media(prefers-reduced-motion:reduce) {
+      html {
+        scroll-behavior: auto
+      }
+
+      * {
+        animation: none !important
+      }
     }
 
-    #prediction-result {
-        margin: 20px;
-        font-size: 1.5rem;
-        color: #fffefe;
+    @media print {
+      body>* {
+        display: none !important
+      }
+
+      #printout {
+        display: block !important;
+        color: #102741
+      }
+
+      body {
+        background: white
+      }
+
+      pre {
+        font-size: 11pt
+      }
     }
-
-    /* Controls the width of the entire form */
-    #predictionForm {
-        width: 100%;
-        max-width: 900px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-    }
-
-    /* Makes the labels and boxes expand */
-    .form-group {
-        text-align: left;
-        width: 100%;
-        margin-bottom: 25px;
-    }
-
-    /* Ensures the white input boxes stretch fully */
-    .form-control {
-        width: 100%;
-    }
-
-    /* --- Mobile Responsive Override --- */
-    @media (max-width: 768px) {
-        body {
-            padding: 20px 12px;
-        }
-
-        .container {
-            max-width: 100%;
-            padding: 24px 16px;
-            box-shadow: 4px 4px 6px rgba(255, 255, 255, 0.18);
-        }
-
-        h1 {
-            font-size: 1.5rem;
-            margin-bottom: 24px;
-        }
-
-        .form-group {
-            margin-bottom: 18px;
-        }
-
-        #prediction-result {
-            font-size: 1.2rem;
-            margin: 15px 0;
-        }
-
-        button, .btn {
-            width: 100%;
-        }
-    }
-</style>
+  </style>
 </head>
 
 <body>
-    <div class="container">
-        <h1>Breast Cancer Prediction</h1>
-        <form id="predictionForm">
-            <div class="form-group">
-                <label for="radius_mean">Radius Mean</label>
-                <input type="number" id="radius_mean" class="form-control" placeholder="Enter radius mean" required />
+  <header>
+    <nav><a class="logo" href="#prediction"><svg width="35" height="35" viewBox="0 0 38 38" stroke="#59e3d2"
+          stroke-width="2.7" fill="none">
+          <ellipse cx="19" cy="19" rx="18" ry="8" transform="rotate(45 19 19)" />
+          <ellipse cx="19" cy="19" rx="18" ry="8" transform="rotate(-45 19 19)" />
+          <circle cx="19" cy="19" r="2" fill="white" />
+        </svg>OncoLab</a>
+      <div class="actions"><a class="active" href="#prediction">Prediction</a><button id="performanceBtn">Model
+          performance</button><button id="dataset">Dataset</button><button id="historyBtn">History</button></div>
+      <span class="demo">●　Research demo</span><button id="theme" aria-label="Toggle dark mode"
+        title="Toggle dark mode">Dark mode</button>
+    </nav>
+  </header>
+  <main>
+    <section id="prediction">
+      <div class="kicker">01　 /　 PREDICTION</div>
+      <h1>Breast cancer prediction</h1>
+      <p>Explore how three models classify a sample using five cell nucleus measurements.</p>
+      <div class="notice">ⓘ　Educational examples only. A model score cannot diagnose cancer or estimate your personal
+        risk.</div>
+      <form class="card" id="form" autocomplete="off">
+        <div class="row">
+          <h3>Sample measurements</h3><button type="button" id="example">Load example ↻</button>
+        </div>
+        <div class="grid three" id="inputs"></div>
+        <div class="row line"><b id="count" class="accent"></b><button type="button" id="review">Review
+            inputs</button><button class="primary" id="run" disabled>Run prediction　→</button></div>
+        <div role="alert" id="error"></div>
+      </form>
+      <div id="output" hidden aria-live="polite">
+        <div class="card">
+          <div class="row">
+            <h3>Prediction result</h3><a href="#guide">View result guide ↓</a>
+          </div>
+          <div class="row gap">
+            <div><small id="origin"></small>
+              <div class="big" id="label"></div>
+              <p id="selected"></p>
             </div>
-            <div class="form-group">
-                <label for="texture_mean">Texture Mean</label>
-                <input type="number" id="texture_mean" class="form-control" placeholder="Enter texture mean" required />
-            </div>
-            <div class="form-group">
-                <label for="perimeter_mean">Perimeter Mean</label>
-                <input type="number" id="perimeter_mean" class="form-control" placeholder="Enter perimeter mean"
-                    required />
-            </div>
-            <div class="form-group">
-                <label for="area_mean">Area Mean</label>
-                <input type="number" id="area_mean" class="form-control" placeholder="Enter area mean" required />
-            </div>
-            <div class="form-group">
-                <label for="smoothness_mean">Smoothness Mean</label>
-                <input type="number" step="0.01" id="smoothness_mean" class="form-control"
-                    placeholder="Enter smoothness mean" required />
-            </div>
-            <button style="margin-top: 35px;" type="button" class="btn btn-primary btn-lg"
-                id="predict-cancer-btn">Predict Cancer</button>
-        </form>
-        <h2 id="prediction-result">Enter values and click "Predict Cancer"</h2>
+            <div class="ring" id="ring"><b id="score"></b></div>
+          </div>
+          <div class="line row">
+            <h3>Malignant class scores</h3><b id="agree" class="accent"></b>
+          </div>
+          <div id="bars"></div>
+        </div>
+        <div class="card">
+          <details open>
+            <summary>How to read the scores</summary>
+            <p>A score above 50% selects the malignant label. Even when all three models agree, they can be wrong. A
+              higher score does not mean a later stage.</p>
+          </details>
+          <details>
+            <summary>Which measurements change this score?</summary>
+            <p>Each row shows the original score minus the score after replacing just that measurement with its training
+              median. This tests model sensitivity, not what causes cancer. Some combinations may be unrealistic.</p>
+            <div id="impacts"></div>
+          </details>
+        </div>
+        <div class="row gap"><button id="another">Try another example</button><a class="btn primary"
+            href="#guide">Understand this result ↓</a></div>
+      </div>
+    </section>
+    <section id="guide">
+      <div class="kicker">02　 /　 RESULT GUIDE</div>
+      <div class="row">
+        <h2 id="guideTitle">Understanding your result</h2>
+        <div class="actions"><button id="listen">▷ Listen</button><select aria-label="Guide language" id="lang">
+            <option value="en">English</option>
+            <option value="hi">हिन्दी</option>
+          </select></div>
+      </div>
+      <small id="voiceStatus" role="status"></small>
+      <div id="readable">
+        <div class="card banner">
+          <div><b id="kind"></b>
+            <div class="big" id="guideLabel"></div>
+            <p id="meaning"></p>
+          </div><img src="/static/cell.webp" alt="" id="cellArt">
+        </div>
+        <div class="card" id="care" hidden></div>
+        <h3 class="gap" id="comparison"></h3>
+        <div class="grid" id="tiles"></div>
+        <div class="card" id="signs"></div>
+      </div>
+      <div class="card">
+        <h3 id="featuresTitle"></h3>
+        <div class="actions gap" id="tabs"></div>
+        <p class="gap" id="definition"></p>
+      </div>
+      <div class="gap"><a href="#next">Next steps and questions ↓</a></div>
+    </section>
+    <section id="next">
+      <div class="kicker">03　 /　 NEXT STEPS</div>
+      <div class="row">
+        <h2>Plan your next conversation</h2><button id="save">↓　Save as PDF</button>
+      </div>
+      <div class="card banner" id="visit">
+        <div>
+          <h3>When to talk to a doctor</h3>
+          <p>Have a new lump or unusual breast change checked by a doctor, even if the model says benign.</p>
+        </div><img src="/static/doctor.webp" alt="">
+      </div>
+      <div class="card">
+        <h3>What might an appointment involve?</h3>
+        <div class="grid three">
+          <div class="step"><b>01　Clinical exam</b>
+            <p>A doctor asks about changes and examines the area.</p>
+          </div>
+          <div class="step"><b>02　Imaging</b>
+            <p>A mammogram or ultrasound may help explain a change.</p>
+          </div>
+          <div class="step"><b>03　Biopsy</b>
+            <p>If needed, a tissue sample is checked for cancer.</p>
+          </div>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <h3>Questions for my doctor</h3>
+          <div id="questions"></div>
+          <form id="add" class="gap"><input id="custom" placeholder="Type your question" aria-label="New question"
+              maxlength="200" required><button class="gap">+ Add a question</button></form>
+        </div>
+        <div class="card">
+          <h3>My visit notes</h3>
+          <p>When did you first notice a change?</p><textarea id="notes" maxlength="3000" aria-label="Visit notes"
+            autocomplete="off"></textarea><label class="q"><input type="checkbox" id="include"> Include notes in
+            PDF</label>
+          <button class="primary gap" id="preview">Preview visit summary</button>
+          <p><small>Notes stay in this tab. Reloading clears them.</small></p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Common questions</h3>
+        <details class="line" open>
+          <summary>Does a high model score mean advanced cancer?</summary>
+          <p>No. Staging considers tumour size, lymph nodes, spread, grade and biomarkers. These measurements cannot
+            determine stage.</p>
+        </details>
+        <details>
+          <summary>What do stages 0 to IV mean?</summary>
+          <p>Stage 0 describes noninvasive disease such as ductal carcinoma in situ. Stages I to III cover invasive
+            disease with different local or regional features. Stage IV means spread to distant parts of the body. Only
+            a clinical team can determine a stage. <a href="https://www.cancer.gov/types/breast/stages">Read the staging
+              guide ↗</a></p>
+        </details>
+        <details>
+          <summary>What if the models disagree?</summary>
+          <p>They learn different patterns from the same samples. Check the inputs and compare the scores. A majority
+            vote cannot confirm a diagnosis.</p>
+        </details>
+        <details>
+          <summary>Can a benign prediction rule out cancer?</summary>
+          <p>No. This demo can miss malignant samples. Do not delay an assessment because of a result here.</p>
+        </details>
+        <details>
+          <summary>How do doctors choose treatment?</summary>
+          <p>After diagnosis, the care team considers the cancer type, stage, biomarkers, health and preferences.
+            Options may include surgery, radiation or medicines. <a
+              href="https://www.cancer.gov/types/breast/treatment">Explore treatment options ↗</a></p>
+        </details>
+        <details>
+          <summary>How can malignant cells spread?</summary>
+          <p>Cancer cells may grow into nearby tissue or travel through blood or lymph vessels to other organs. This
+            demo cannot show whether that has happened.</p>
+        </details>
+      </div>
+    </section>
+    <footer class="row">
+      <div class="actions">National Cancer Institute
+        <a href="https://www.cancer.gov/types/breast/symptoms">Signs</a><a
+          href="https://www.cancer.gov/types/breast/diagnosis">Diagnosis</a><a
+          href="https://www.cancer.gov/types/breast/stages">Stages</a><a
+          href="https://www.cancer.gov/about-cancer/understanding/what-is-cancer">Cancer basics</a>
+      </div><a href="#prediction">Back to top ↑</a>
+    </footer>
+  </main>
+  <dialog id="modal">
+    <div class="row">
+      <h3 id="title"></h3><button id="closeBtn">Close ×</button>
     </div>
-
-    <!-- JavaScript -->
-    <script>
-        const btn = document.getElementById("predict-cancer-btn");
-        async function punchpre() {
-            const result = document.getElementById("prediction-result");
-            // Grab the exact text from the boxes
-            const r_val = document.getElementById("radius_mean").value;
-            const t_val = document.getElementById("texture_mean").value;
-            const p_val = document.getElementById("perimeter_mean").value;
-            const a_val = document.getElementById("area_mean").value;
-            const s_val = document.getElementById("smoothness_mean").value;
-            // Stop and show an error if any box is empty
-            if (!r_val || !t_val || !p_val || !a_val || !s_val) {
-                result.innerText = "Please fill in all the numbers first!";
-                return;
-            }
-            result.innerText = "Waiting for prediction...";
-            // Send the exact numbers to the Python server
-            const data = {
-                radius_mean: parseFloat(r_val),
-                texture_mean: parseFloat(t_val),
-                perimeter_mean: parseFloat(p_val),
-                area_mean: parseFloat(a_val),
-                smoothness_mean: parseFloat(s_val)
-            };
-
-            try {
-                const response = await fetch('/predict', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(data)
-                });
-                const jsonResponse = await response.json();
-                if (response.ok) {
-                    result.innerText = `Prediction: ${jsonResponse.prediction} (Risk Ratio: ${jsonResponse.ratio}%)`;
-                } else {
-                    result.innerText = "Error in prediction. Please try again.";
-                }
-            } catch (error) {
-                console.error("An error occurred:", error);
-                result.innerText = "Error connecting to the server.";
-            }
-        }
-        btn.addEventListener("click", () => {
-            punchpre();
-        });
-    </script>
+    <div id="content" class="gap"></div>
+  </dialog>
+  <article id="printout">
+    <h1>OncoLab</h1>
+    <pre id="report"></pre>
+  </article>
+  <script>
+    'use strict';
+    const $ = id => document.getElementById(id);
+    const names = ['Radius', 'Texture', 'Perimeter', 'Area', 'Smoothness'];
+    let data, result = null, example = 0, version = 0, recent = [], feature = 0;
+    function modal(title, html) {
+      $('title').textContent = title;
+      $('content').innerHTML = html;
+      $('modal').showModal();
+    }
+    $('closeBtn').onclick = () => $('modal').close();
+    $('theme').onclick = () => { $('theme').textContent = document.body.classList.toggle('dark') ? 'Light mode' : 'Dark mode' };
+    const values = () => data.fields.map(f => $(f).valueAsNumber);
+    const valid = () => data.fields.filter(f => $(f).validity.valid).length;
+    function invalidate() {
+      version++; result = null;
+      $('count').textContent = valid() + ' of 5 values in range';
+      $('output').hidden = true;
+      $('error').textContent = '';
+      $('run').disabled = false;
+      guide();
+    }
+    function fill(row) {
+      data.fields.forEach((f, i) => $(f).value = row[i]);
+      invalidate();
+    }
+    function nextExample() {
+      example = (example + 1) % data.examples.length;
+      fill(data.examples[example]);
+      location.hash = 'prediction';
+      $('run').focus({ preventScroll: true });
+    }
+    function table(head, rows) {
+      return '<div class="scroll"><table><thead><tr>' + head.map(v => '<th>' + v + '</th>').join('') + '</tr></thead><tbody>' + rows.map(r => '<tr>' + r.map(v => '<td>' + v + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+    }
+    async function start() {
+      const response = await fetch('/data');
+      data = await response.json();
+      $('inputs').innerHTML = data.fields.map((f, i) => '<label>' + names[i] + '<input required type="number" step="any" id="' + f + '" min="' + data.limits[i][0] + '" max="' + data.limits[i][1] + '"><small>' + data.limits[i].join(' – ') + '</small></label>').join('') +
+        '<label>Primary model<select id="model">' + Object.keys(data.metrics).map(n => '<option>' + n + '</option>').join('') + '</select></label>';
+      $('form').oninput = invalidate;
+      $('example').onclick = $('another').onclick = nextExample;
+      $('review').onclick = () => modal('Review inputs', table(['Mean feature', 'Value', 'Dataset range'], names.map((n, i) => [n, values()[i] || '—', data.limits[i].join(' – ')])) + '<p>These are observed dataset ranges, not healthy or unhealthy limits. Use sample data only.</p>');
+      $('performanceBtn').onclick = () => modal('Model performance', table(['Model', 'Accuracy', 'Precision', 'Recall', 'F1'], Object.entries(data.metrics).map(([n, m]) => [n, ...m.map(x => x + '%')])) + '<p>One stratified split with 455 training and 114 test samples. Malignant is the positive class. Example rows come from the test set. No external clinical validation.</p>');
+      $('dataset').onclick = dataset;
+      fill(data.examples[0]);
+      await predict(false);
+    }
+    async function predict(manual) {
+      if (!$('form').reportValidity()) return;
+      const token = ++version, row = values(), model = $('model').value;
+      $('run').disabled = true;
+      $('error').textContent = '';
+      try {
+        const response = await fetch('/predict', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model, ...Object.fromEntries(data.fields.map((f, i) => [f, row[i]])) }) });
+        const answer = await response.json();
+        if (token !== version) return;
+        if (!response.ok) throw Error(answer.error || 'Unable to run model.');
+        result = { ...answer, row, manual };
+        if (manual) recent = [result, ...recent].slice(0, 10);
+        render();
+        if (manual) $('output').scrollIntoView({ block: 'nearest' });
+      } catch (e) { if (token === version) $('error').textContent = e.message; }
+      finally { if (token === version) $('run').disabled = false; }
+    }
+    $('form').onsubmit = e => { e.preventDefault(); predict(true) };
+    function render() {
+      const r = result, bad = r.prediction === 'Malignant';
+      $('origin').textContent = r.manual ? 'Predicted class' : 'Example prediction';
+      $('label').className = 'big ' + (bad ? 'rose' : 'accent');
+      $('label').textContent = r.prediction;
+      $('selected').textContent = r.model;
+      $('ring').style.background = 'conic-gradient(#138e82 ' + r.ratio + '%,var(--line) 0)';
+      $('score').innerHTML = r.ratio.toFixed(1) + '%<small>Class score</small>';
+      $('agree').textContent = Object.values(r.scores).filter(v => (v > 50) === bad).length + ' of 3 agree with selection';
+      $('bars').innerHTML = Object.entries(r.scores).map(([n, v]) => '<div class="row gap"><span>' + n + '</span><b>' + v.toFixed(1) + '%</b></div><div class="track"><i style="width:' + v + '%"></i></div>').join('');
+      $('impacts').innerHTML = table(['Input', 'Difference in percentage points'], names.map((n, i) => [n, r.sensitivity[i].toFixed(2)]));
+      $('output').hidden = false;
+      guide();
+    }
+    $('historyBtn').onclick = () => {
+      modal('History in this tab', '<p>Last 10 manual runs. Reloading clears this list.</p>' + recent.map((r, i) => '<button class="gap" data-run="' + i + '">' + r.model + ' · ' + r.prediction + ' · ' + r.ratio + '% malignant score</button><br>').join('') + (recent.length ? '<button class="gap" id="clear">Clear history</button>' : '<p>No manual runs yet.</p>'));
+      document.querySelectorAll('[data-run]').forEach(btn => btn.onclick = () => {
+        const r = recent[btn.dataset.run]; fill(r.row); $('model').value = r.model; result = r; render(); $('modal').close(); location.hash = 'prediction';
+      });
+      if ($('clear')) $('clear').onclick = () => { recent = []; $('modal').close() };
+    };
+    function dataset() {
+      const x = v => 45 + 22 * (v - 6), y = v => 268 - 7 * (v - 6);
+      const plot = '<svg viewBox="0 0 590 310" role="img" aria-label="Training data by radius and texture">' +
+        [10, 20, 30, 40].map(t => '<path stroke="var(--line)" d="M40 ' + y(t) + 'H570"/><text fill="currentColor" x="10" y="' + y(t) + '">' + t + '</text>').join('') +
+        [8, 12, 16, 20, 24, 28].map(t => '<text fill="currentColor" y="289" x="' + x(t) + '">' + t + '</text>').join('') +
+        data.points.map(([a, b], i) => '<circle cx="' + x(a) + '" cy="' + y(b) + '" r="3.5" opacity=".65" fill="' + (data.labels[i] ? '#d84f79' : '#079e93') + '"/>').join('') +
+        (result ? '<circle cx="' + x(result.row[0]) + '" cy="' + y(result.row[1]) + '" r="7" fill="none" stroke="currentColor" stroke-width="3"/>' : '') + '</svg>';
+      modal('Wisconsin Diagnostic Breast Cancer', '<p>455 training samples · Radius across, texture upward</p>' + plot + '<div class="actions"><b class="accent">● Benign</b><b class="rose">● Malignant</b>○ Current prediction</div><p>Five of 30 features from digitised fine needle aspirate images. The model uses standardised inputs.</p><p>Wolberg, Street, Mangasarian and colleagues. <a href="https://doi.org/10.24432/C5DW2B">UCI dataset ↗</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>');
+    }
+    const en = {
+      title: 'Understanding your result', kind: 'Educational prediction', labels: ['Benign', 'Malignant'],
+      desc: ['Noncancerous. A benign growth may get larger, but it does not invade nearby tissue or spread to distant organs.', 'Cancerous. Malignant cells can grow into nearby tissue and may spread to other parts of the body.'],
+      intro: ['The model matched the benign class. A prediction cannot rule out cancer. Have any new changes checked.', 'The model matched the malignant class. This cannot confirm cancer, stage or spread.'],
+      compare: 'Benign vs. malignant', signs: 'What changes might someone notice?',
+      changes: [['Breast or underarm', 'A new lump or an area that feels thicker.'], ['Skin or shape', 'Dimpling, swelling or a change in breast shape.'], ['Nipple', 'A new inward turn or unusual discharge.']],
+      note: 'Early breast cancer may have no symptoms. Many breast changes have other causes. Discuss unusual changes with a doctor.',
+      features: 'Explore the five measurements', names,
+      defs: ['Average distance from the centre of a cell nucleus to its boundary.', 'Variation in grey levels within the nucleus image.', 'Length of the outline of a nucleus.', 'Size of the region inside a nucleus outline.', 'Local variation in the distances from the centre to the boundary.']
+    };
+    const hi = {
+      title: 'अपने परिणाम को समझें', kind: 'शैक्षिक अनुमान', labels: ['सौम्य (Benign)', 'घातक (Malignant)'],
+      desc: ['सौम्य वृद्धि कैंसर नहीं होती। यह बड़ी हो सकती है लेकिन आसपास के ऊतकों में प्रवेश नहीं करती और दूर के अंगों तक नहीं फैलती।', 'घातक का अर्थ कैंसरयुक्त है। ऐसी कोशिकाएँ आसपास के ऊतकों में प्रवेश कर सकती हैं और दूसरे अंगों तक फैल सकती हैं।'],
+      intro: ['मॉडल ने नमूने को सौम्य वर्ग में रखा है। इससे कैंसर की संभावना खारिज नहीं होती। नए बदलाव की जाँच कराएँ।', 'मॉडल ने नमूने को घातक वर्ग में रखा है। इससे कैंसर, उसकी अवस्था या फैलाव की पुष्टि नहीं होती।'],
+      compare: 'सौम्य और घातक में अंतर', signs: 'किन बदलावों पर ध्यान दें?',
+      changes: [['स्तन या बगल', 'नई गाँठ या त्वचा के नीचे मोटापन।'], ['त्वचा या आकार', 'गड्ढे पड़ना, सूजन या आकार में बदलाव।'], ['निप्पल', 'अचानक अंदर की ओर मुड़ना या असामान्य स्राव।']],
+      note: 'शुरुआती स्तन कैंसर में लक्षण नहीं भी हो सकते हैं। बदलाव के दूसरे कारण भी हो सकते हैं। असामान्य बदलाव पर डॉक्टर से मिलें।',
+      features: 'पाँच माप समझें', names: ['त्रिज्या', 'बनावट', 'परिमाप', 'क्षेत्रफल', 'चिकनापन'],
+      defs: ['केंद्रक के केंद्र से उसकी सीमा तक की औसत दूरी।', 'केंद्रक के चित्र में धूसर रंग के स्तरों में अंतर।', 'केंद्रक की बाहरी रेखा की लंबाई।', 'केंद्रक की सीमा के अंदर का क्षेत्र।', 'केंद्र से सीमा तक की दूरी में स्थानीय बदलाव।']
+    };
+    function cells(i) {
+      return '<svg class="cell" viewBox="0 0 220 90" aria-hidden="true">' + [[65, 34], [104, 27], [145, 39], [89, 65], [128, 66]].map(([x, y], j) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + j * 47 + ')" fill="currentColor">' + (i ? '<path opacity=".2" d="M-24 -4 Q-7 -18 4 -25 Q10 -11 27 -4 Q13 5 15 22 Q-3 14 -21 23Z"/>' : '<circle r="21" opacity=".2"/>') + '<circle opacity=".65" r="' + (i ? 8 + j : 8) + '"/></g>').join('') + '</svg>';
+    }
+    const careText = {
+      en: [
+        ['How are benign breast lumps treated?',
+          'First, have a new or changing lump examined. This model cannot identify the cause of a lump. A doctor may recommend an ultrasound, a mammogram or a biopsy.',
+          ['Does every lump need treatment?', 'No. A confirmed simple cyst that causes no discomfort often needs no treatment.'],
+          ['What if a cyst hurts?', 'A clinician may drain the fluid with a thin needle to relieve discomfort. Do not try to drain it yourself.'],
+          ['What if it is a fibroadenoma?', 'This is a solid, noncancerous lump. A doctor may monitor it with ultrasound. If it grows quickly, hurts or the biopsy is unclear, the doctor may discuss removal.'],
+          ['When should I follow up?', 'Ask when to return for a check. Contact your doctor sooner if a lump grows, comes back or you notice new skin or nipple changes.']],
+        ['How is confirmed breast cancer treated?',
+          'This model cannot confirm cancer. If you have a new breast change or an abnormal medical report, arrange a medical review promptly. A biopsy is needed to confirm breast cancer.',
+          ['How is treatment chosen?', 'A specialist reviews the cancer type, stage and tumour markers, along with overall health and personal preferences.'],
+          ['Treatment in the breast', 'Surgery may remove the tumour or the breast. Radiation may be used to destroy remaining cancer cells in the treated area.'],
+          ['Medicines', 'Depending on the cancer, doctors may recommend chemotherapy, hormone therapy, targeted therapy or immunotherapy. Not everyone needs each treatment.'],
+          ['What should I ask?', 'Ask which tests are still needed, what the goal of each treatment is, what side effects to expect and when to follow up.']]
+      ],
+      hi: [
+        ['सौम्य गाँठ का इलाज कैसे होता है?',
+          'नई या बदलती गाँठ की जाँच डॉक्टर से कराएँ। मॉडल गाँठ का कारण नहीं बता सकता। डॉक्टर अल्ट्रासाउंड, मैमोग्राम या बायोप्सी की सलाह दे सकते हैं।',
+          ['क्या हर गाँठ का इलाज ज़रूरी है?', 'नहीं। जाँच में साधारण सिस्ट की पुष्टि हो और कोई तकलीफ़ न हो तो अक्सर इलाज की ज़रूरत नहीं होती।'],
+          ['सिस्ट में दर्द हो तो?', 'डॉक्टर पतली सुई से सिस्ट का तरल निकालकर दर्द कम कर सकते हैं। खुद ऐसा न करें।'],
+          ['फाइब्रोएडेनोमा हो तो?', 'यह एक ठोस, गैर-कैंसरयुक्त गाँठ है। डॉक्टर अल्ट्रासाउंड से इसकी निगरानी कर सकते हैं। गाँठ तेज़ी से बढ़े, दर्द करे या बायोप्सी का नतीजा स्पष्ट न हो तो इसे हटाने पर चर्चा हो सकती है।'],
+          ['दोबारा जाँच कब कराएँ?', 'अगली जाँच का समय डॉक्टर से पूछें। गाँठ बढ़े, फिर से बने या त्वचा या निप्पल में नया बदलाव दिखे तो पहले ही संपर्क करें।']],
+        ['स्तन कैंसर की पुष्टि होने पर इलाज कैसे होता है?',
+          'मॉडल कैंसर की पुष्टि नहीं करता। स्तन में नया बदलाव या असामान्य मेडिकल रिपोर्ट हो तो जल्द डॉक्टर से मिलें। पुष्टि के लिए बायोप्सी ज़रूरी है।',
+          ['इलाज कैसे तय होता है?', 'विशेषज्ञ कैंसर का प्रकार, अवस्था, ट्यूमर के विशेष संकेतक, स्वास्थ्य और आपकी पसंद पर विचार करते हैं।'],
+          ['सर्जरी और रेडिएशन', 'सर्जरी में ट्यूमर या स्तन हटाया जा सकता है। रेडिएशन से इलाज वाले हिस्से में बची कैंसर कोशिकाओं को नष्ट किया जा सकता है।'],
+          ['दवाओं से इलाज', 'कैंसर के प्रकार के अनुसार कीमोथेरेपी, हार्मोन थेरेपी, टार्गेटेड थेरेपी या इम्यूनोथेरेपी दी जा सकती है। हर व्यक्ति को सभी उपचारों की ज़रूरत नहीं होती।'],
+          ['डॉक्टर से क्या पूछें?', 'आगे की जाँच, इलाज के उद्देश्य, संभावित दुष्प्रभाव और अगली मुलाकात के बारे में पूछें।']]
+      ]
+    };
+    function showCare(idx) {
+      const card = $('care');
+      card.hidden = !result;
+      card.replaceChildren();
+      if (!result) return;
+      const [title, intro, ...steps] = careText[$('lang').value][idx];
+      const links = idx ? '<a href="https://www.cancer.gov/types/breast/treatment">NCI · Treatment ↗</a>' : '<a href="https://www.mayoclinic.org/diseases-conditions/breast-cysts/diagnosis-treatment/drc-20370290">Mayo Clinic · Cysts ↗</a>　<a href="https://www.mayoclinic.org/diseases-conditions/fibroadenoma/diagnosis-treatment/drc-20352756">Fibroadenoma ↗</a>';
+      card.innerHTML = '<h3>' + title + '</h3><div class="notice">' + intro + '</div><div class="grid">' + steps.map(([q, a]) => '<div><b class="accent">' + q + '</b><p>' + a + '</p></div>').join('') + '</div><div class="line"><small>' + links + '</small></div>';
+    }
+    function guide() {
+      stopVoice();
+      const hindi = $('lang').value === 'hi', t = hindi ? hi : en, idx = Number(result?.prediction === 'Malignant');
+      $('readable').lang = $('lang').value;
+      $('guideTitle').textContent = t.title;
+      $('kind').textContent = t.kind;
+      $('guideLabel').className = 'big ' + (idx ? 'rose' : 'accent');
+      $('guideLabel').textContent = result ? t.labels[idx] : (hindi ? 'अनुमान चलाएँ' : 'Run a prediction');
+      $('meaning').textContent = result ? t.intro[idx] : (hindi ? 'ऊपर दिए गए माप जाँचें।' : 'Review the measurements above to update this guide.');
+      $('cellArt').style.filter = idx ? 'none' : 'hue-rotate(185deg)';
+      showCare(idx);
+      $('comparison').textContent = t.compare;
+      $('tiles').innerHTML = t.labels.map((n, i) => '<div class="card"><div class="' + (i ? 'rose' : 'accent') + '">' + cells(i) + '<h3>' + n + '</h3></div><p>' + t.desc[i] + '</p></div>').join('');
+      $('signs').innerHTML = '<h3>' + t.signs + '</h3>' + t.changes.map(([n, v]) => '<div class="line"><b class="accent">' + n + '</b><p>' + v + '</p></div>').join('') + '<div class="notice">' + t.note + '</div>';
+      $('featuresTitle').textContent = t.features;
+      $('tabs').innerHTML = t.names.map((n, i) => '<button aria-pressed="' + (i === feature) + '" class="' + (i === feature ? 'primary' : '') + '">' + n + '</button>').join('');
+      [...$('tabs').children].forEach((b, i) => b.onclick = () => { feature = i; guide(); $('tabs').children[i].focus() });
+      $('definition').textContent = t.names[feature] + ' — ' + t.defs[feature];
+    }
+    let utterance;
+    function stopVoice() {
+      if (utterance) { utterance.onend = utterance.onerror = null; window.speechSynthesis.cancel(); utterance = null }
+      $('listen').textContent = '▷ Listen'; $('voiceStatus').textContent = '';
+    }
+    $('lang').onchange = guide;
+    $('listen').onclick = () => {
+      if (utterance) return stopVoice();
+      const synth = window.speechSynthesis;
+      if (!synth) { $('voiceStatus').textContent = 'Read-aloud is unavailable in this browser.'; return }
+      utterance = new SpeechSynthesisUtterance($('readable').innerText + ' ' + $('definition').innerText);
+      utterance.lang = $('lang').value === 'hi' ? 'hi-IN' : 'en-IN';
+      utterance.onend = stopVoice;
+      utterance.onerror = () => { stopVoice(); $('voiceStatus').textContent = 'A voice for this language may be unavailable.' };
+      $('listen').textContent = '■ Stop'; synth.speak(utterance);
+    };
+    function question(text, checked) {
+      const label = document.createElement('label'), box = document.createElement('input');
+      box.type = 'checkbox'; box.checked = checked; label.className = 'q';
+      label.append(box, document.createTextNode(text)); $('questions').append(label);
+    }
+    ['What could explain this change?', 'Which tests do I need?', 'How will I get my results?', 'When should I follow up?'].forEach((q, i) => question(q, i < 2));
+    $('add').onsubmit = e => { e.preventDefault(); const q = $('custom').value.trim(); if (q) question(q, true); $('custom').value = '' };
+    function summary() {
+      const qs = [...$('questions').querySelectorAll('input:checked')].map(box => '• ' + box.parentElement.textContent);
+      return ['Visit summary  /  ' + new Date().toLocaleDateString(), 'Educational use only. This demo cannot diagnose or rule out cancer.',
+      result ? 'Model output   ' + result.prediction + ' (' + result.model + ')\n' + names.map((n, i) => n + ' ' + result.row[i]).join('  ·  ') + '\nMalignant class scores\n' + Object.entries(result.scores).map(([n, v]) => n + '   ' + v.toFixed(1) + '%').join('\n') + '\nThese scores do not indicate personal risk or stage.' : 'No current model output.',
+      $('visit').querySelector('p').textContent, 'Questions for my doctor\n' + (qs.join('\n') || 'None selected'),
+      $('include').checked ? 'My notes\n' + $('notes').value : '', 'Source   https://www.cancer.gov/types/breast/diagnosis'].filter(Boolean).join('\n\n');
+    }
+    function printSummary() {
+      $('report').textContent = summary(); window.print();
+    }
+    $('preview').onclick = () => {
+      modal('Visit summary', '<pre id="copy"></pre><button class="primary" id="print">Print / Save as PDF</button>');
+      $('copy').textContent = summary();
+      $('print').onclick = () => { $('modal').close(); printSummary() };
+    };
+    $('save').onclick = printSummary;
+    window.onafterprint = () => { $('report').textContent = '' };
+    start().catch(() => { $('error').textContent = 'Could not load the models. Open this page through the Flask server and reload.' });
+  </script>
 </body>
 
 </html>
